@@ -34,25 +34,25 @@
   "author": "SellAuth",
   "license": "MIT",
   "dependencies": {
-    "adm-zip": "^0.5.16",
-    "autoprefixer": "^10.4.24",
-    "axios": "^1.13.5",
+    "adm-zip": "^0.6.1",
+    "autoprefixer": "^10.7.1",
+    "axios": "^1.23.0",
     "chalk": "^5.6.2",
     "chokidar": "^3.6.0",
     "commander": "^14.0.3",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1",
-    "form-data": "^4.0.5",
-    "fs-extra": "^11.3.3",
-    "inquirer": "^13.2.4",
-    "ora": "^9.3.0",
-    "postcss": "^8.5.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "form-data": "^4.0.7",
+    "fs-extra": "^11.4.1",
+    "inquirer": "^13.4.3",
+    "ora": "^9.4.1",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19"
   },
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
-    "prettier": "^3.8.1"
+    "prettier": "^3.10.3"
   }
 }
