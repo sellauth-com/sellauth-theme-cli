@@ -169,7 +169,7 @@ No need to install Tailwind inside the theme.
 
 ## 🛠 Requirements
 
-- Node.js 18+
+- Node.js 22.12+
 - SellAuth account
 - SellAuth API key
 
