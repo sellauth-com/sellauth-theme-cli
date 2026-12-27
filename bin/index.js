@@ -17,7 +17,7 @@ dotenv.config({ quiet: true });
 
 const program = new Command();
 
-program.name('sellauth-theme').description('SellAuth Theme CLI').version('0.1.41');
+program.name('sellauth-theme').description('SellAuth Theme CLI').version('0.1.42');
 
 program
   .command('help')
