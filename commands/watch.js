@@ -28,6 +28,17 @@ export default function registerWatchCommand(program, api) {
 
       try {
         /* -----------------------
+           Prepare Theme Path
+        ----------------------- */
+
+        const themePath = path.resolve(options.dir, options.theme);
+
+        if (!fs.existsSync(themePath)) {
+          console.log(chalk.red(`❌ Local theme folder not found: ${themePath}`));
+          return;
+        }
+
+        /* -----------------------
            Resolve Shop
         ----------------------- */
 
@@ -58,6 +69,25 @@ export default function registerWatchCommand(program, api) {
         console.log(chalk.gray('Watching for file changes...\n'));
 
         /* -----------------------
+           Inject Reload Script
+        ----------------------- */
+
+        if (injectReloadScript(themePath)) {
+          const layoutPath = path.join(themePath, 'layouts', 'master.njk');
+
+          if (fs.existsSync(layoutPath)) {
+            await pushSingleFile({
+              api,
+              themeId: options.theme,
+              absolutePath: layoutPath,
+              themePath,
+            });
+
+            console.log(chalk.green('✅ Injected live reload script into master.njk'));
+          }
+        }
+
+        /* -----------------------
            Token Expiration Monitor
         ----------------------- */
 
@@ -83,40 +113,10 @@ export default function registerWatchCommand(program, api) {
         }, 60 * 1000); // check every minute
 
         /* -----------------------
-           Prepare Theme Path
-        ----------------------- */
-
-        const themePath = path.resolve(options.dir, options.theme);
-
-        if (!fs.existsSync(themePath)) {
-          console.log(chalk.red(`❌ Local theme folder not found: ${themePath}`));
-          return;
-        }
-
-        /* -----------------------
            Start Reload Server
         ----------------------- */
 
         const reloadServer = startReloadServer(3456);
-
-        /* -----------------------
-           Inject Reload Script
-        ----------------------- */
-
-        if (injectReloadScript(themePath)) {
-          const layoutPath = path.join(themePath, 'layouts', 'master.njk');
-
-          if (fs.existsSync(layoutPath)) {
-            await pushSingleFile({
-              api,
-              themeId: options.theme,
-              absolutePath: layoutPath,
-              themePath,
-            });
-
-            console.log(chalk.green('✅ Injected live reload script into master.njk'));
-          }
-        }
 
         /* -----------------------
            File Watcher
@@ -135,40 +135,25 @@ export default function registerWatchCommand(program, api) {
           }, 200);
         };
 
-        watcher.on('change', async (filePath) => {
-          await pushSingleFile({
-            api,
-            themeId: options.theme,
-            absolutePath: filePath,
-            themePath,
-          });
-          scheduleReload();
-        });
+        const syncFile = async (action, filePath) => {
+          try {
+            await action({ api, themeId: options.theme, absolutePath: filePath, themePath });
+            scheduleReload();
+          } catch (error) {
+            const relative = path.relative(themePath, filePath);
+            const reason = error.response?.data?.message || error.message;
+            console.log(chalk.red(`❌ Failed: ${relative} (${reason})`));
+          }
+        };
 
-        watcher.on('add', async (filePath) => {
-          await pushSingleFile({
-            api,
-            themeId: options.theme,
-            absolutePath: filePath,
-            themePath,
-          });
-          scheduleReload();
-        });
-
-        watcher.on('unlink', async (filePath) => {
-          await deleteSingleFile({
-            api,
-            themeId: options.theme,
-            absolutePath: filePath,
-            themePath,
-          });
-          scheduleReload();
-        });
+        watcher.on('change', (filePath) => syncFile(pushSingleFile, filePath));
+        watcher.on('add', (filePath) => syncFile(pushSingleFile, filePath));
+        watcher.on('unlink', (filePath) => syncFile(deleteSingleFile, filePath));
 
         /* -----------------------
            Start Tailwind Watcher
         ----------------------- */
-        const tailwindWatcher = startTailwindWatcher(themePath);
+        const tailwindWatcher = await startTailwindWatcher(themePath);
 
         /* -----------------------
            Graceful Shutdown
