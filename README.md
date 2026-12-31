@@ -62,6 +62,14 @@ sellauth-theme create --name "My theme" [--template <id>]
 
 The [premium themes](https://docs.sellauth.com/guides/premium-themes) Marble, Glow and Glitch can't be used as a template. Import one in the dashboard first, then `pull` your copy.
 
+### pull
+
+```bash
+sellauth-theme pull --theme <themeId>
+```
+
+Besides the theme, `pull` saves `AGENTS.md` and `CLAUDE.md` in the folder you run it in. They are the [guide for AI assistants](#using-an-ai-assistant), downloaded from [sellauth-themes](https://github.com/sellauth-com/sellauth-themes). A folder that already has an `AGENTS.md` is left alone, and neither file is ever uploaded to SellAuth.
+
 ### watch
 
 ```bash
@@ -104,11 +112,12 @@ If your config uses Tailwind plugins, install them in the folder that contains `
 
 ## Using an AI assistant
 
-Assistants that can run commands, such as Claude Code, Codex or Cursor, can use this CLI to edit your theme.
+Assistants that can run commands, such as Claude Code, Codex or Cursor, can use this CLI to build and edit themes. [Build a theme with AI](https://docs.sellauth.com/developers/theme-ai) walks through the setup.
 
 1. Run `sellauth-theme login` yourself. Never paste your API key into the chat.
-2. Clone your live theme in the dashboard and give the assistant the clone's theme ID, so your shop doesn't change while it works.
-3. Point it at [sellauth-themes](https://github.com/sellauth-com/sellauth-themes) for complete example themes, and at the [documentation](https://docs.sellauth.com/llms.txt) in a format made for AI.
+2. Have the assistant work on a new theme, or clone your live theme in the dashboard and give it the clone's theme ID, so your shop doesn't change while it works.
+3. Open the assistant in the folder that contains `themes/`. `pull` saves [AGENTS.md](https://github.com/sellauth-com/sellauth-themes/blob/main/AGENTS.md) there, which tells the assistant how themes work, how to use this CLI and which mistakes to avoid.
+4. Point it at [sellauth-themes](https://github.com/sellauth-com/sellauth-themes) for complete example themes, and at the [documentation](https://docs.sellauth.com/llms.txt) in a format made for AI.
 
 Commands exit with a non-zero code when they fail.
 

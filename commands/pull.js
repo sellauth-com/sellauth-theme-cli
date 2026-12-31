@@ -5,6 +5,7 @@ import path from 'path';
 import AdmZip from 'adm-zip';
 import resolveShop from '../lib/resolve-shop.js';
 import notLoggedIn from '../lib/not-logged-in.js';
+import { saveAssistantGuide } from '../lib/assistant-guide.js';
 
 export default function registerPullCommand(program, api) {
   program
@@ -35,9 +36,19 @@ export default function registerPullCommand(program, api) {
         const zip = new AdmZip(zipBuffer);
         zip.extractAllTo(baseDir, true);
 
+        const guideFiles = await saveAssistantGuide(process.cwd());
+
         spinner.succeed('Theme downloaded successfully.');
 
         console.log(chalk.green(`Saved to: ${path.relative(process.cwd(), baseDir)}`));
+
+        if (guideFiles.length > 0) {
+          console.log(
+            chalk.gray(
+              `Saved ${guideFiles.join(' and ')}: the guide AI assistants read before editing a theme.`
+            )
+          );
+        }
       } catch (error) {
         spinner.fail(error.response?.data?.message || error.message);
         process.exitCode = 1;
