@@ -1,6 +1,6 @@
 {
   "name": "sellauth-theme-cli",
-  "version": "0.1.42",
+  "version": "0.2.0",
   "description": "Official CLI for developing SellAuth themes locally.",
   "type": "module",
   "preferGlobal": true,

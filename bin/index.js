@@ -14,7 +14,7 @@ import registerListIdsCommand from '../commands/listIds.js';
 
 const program = new Command();
 
-program.name('sellauth-theme').description('SellAuth Theme CLI').version('0.1.42');
+program.name('sellauth-theme').description('SellAuth Theme CLI').version('0.2.0');
 
 program
   .command('help')
