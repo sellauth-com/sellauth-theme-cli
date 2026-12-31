@@ -24,6 +24,7 @@ export default function registerLoginCommand(program) {
 
         if (!apiKey) {
           console.log(chalk.red('❌ API key is required.'));
+          process.exitCode = 1;
           rl.close();
           return;
         }
@@ -36,6 +37,7 @@ export default function registerLoginCommand(program) {
 
         if (!shops || shops.length === 0) {
           spinner.fail('API key valid but no shops found.');
+          process.exitCode = 1;
           rl.close();
           return;
         }
@@ -51,6 +53,7 @@ export default function registerLoginCommand(program) {
         console.log(
           chalk.red(error.response?.data?.message || 'Invalid API key or connection failed.')
         );
+        process.exitCode = 1;
       } finally {
         rl.close();
       }

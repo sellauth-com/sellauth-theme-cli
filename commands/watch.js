@@ -4,6 +4,7 @@ import fs from 'fs';
 import chalk from 'chalk';
 import ora from 'ora';
 import resolveShop from '../lib/resolve-shop.js';
+import notLoggedIn from '../lib/not-logged-in.js';
 import { pushSingleFile, deleteSingleFile } from '../lib/sync-single-file.js';
 import { injectReloadScript } from '../lib/inject-reload.js';
 import { startReloadServer } from '../lib/reload-server.js';
@@ -18,11 +19,7 @@ export default function registerWatchCommand(program, api) {
     .option('--dir <directory>', 'Themes directory', 'themes')
     .option('--template <template>', 'Preview template', 'shop')
     .action(async (options) => {
-      if (!api) {
-        console.log(chalk.red('❌ Not logged in.'));
-        console.log('Run: sellauth-theme login');
-        return;
-      }
+      if (!api) return notLoggedIn();
 
       const spinner = ora();
 
@@ -35,6 +32,7 @@ export default function registerWatchCommand(program, api) {
 
         if (!fs.existsSync(themePath)) {
           console.log(chalk.red(`❌ Local theme folder not found: ${themePath}`));
+          process.exitCode = 1;
           return;
         }
 
@@ -122,8 +120,15 @@ export default function registerWatchCommand(program, api) {
            File Watcher
         ----------------------- */
 
+        const isDotfile = (filePath) =>
+          path
+            .relative(themePath, filePath)
+            .split(path.sep)
+            .some((part) => part.startsWith('.'));
+
         const watcher = chokidar.watch(themePath, {
           ignoreInitial: true,
+          ignored: isDotfile,
         });
 
         let reloadTimeout;
@@ -174,6 +179,7 @@ export default function registerWatchCommand(program, api) {
       } catch (error) {
         spinner.fail('Watch failed.');
         console.log(chalk.red(error.response?.data?.message || error.message));
+        process.exitCode = 1;
       }
     });
 }

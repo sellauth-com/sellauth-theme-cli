@@ -4,6 +4,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import AdmZip from 'adm-zip';
 import resolveShop from '../lib/resolve-shop.js';
+import notLoggedIn from '../lib/not-logged-in.js';
 
 export default function registerPullCommand(program, api) {
   program
@@ -12,15 +13,11 @@ export default function registerPullCommand(program, api) {
     .requiredOption('--theme <themeId>', 'Theme ID')
     .option('--shop <shopId>', 'Shop ID (optional if only one shop exists)')
     .action(async (options) => {
+      if (!api) return notLoggedIn();
+
       const spinner = ora();
 
       try {
-        if (!api) {
-          console.log(chalk.red('❌ Not logged in.'));
-          console.log('Run: sellauth-theme login');
-          return;
-        }
-
         spinner.start('Resolving shop...');
 
         const shopId = await resolveShop(api, options.shop);
@@ -43,6 +40,7 @@ export default function registerPullCommand(program, api) {
         console.log(chalk.green(`Saved to: ${path.relative(process.cwd(), baseDir)}`));
       } catch (error) {
         spinner.fail(error.response?.data?.message || error.message);
+        process.exitCode = 1;
       }
     });
 }

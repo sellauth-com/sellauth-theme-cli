@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
-import dotenv from 'dotenv';
 import { getConfig } from '../lib/config.js';
 import SellAuthAPI from '../lib/sellauth-api.js';
 
@@ -12,8 +11,6 @@ import registerPushCommand from '../commands/push.js';
 import registerWatchCommand from '../commands/watch.js';
 import registerApplyCommand from '../commands/apply.js';
 import registerListIdsCommand from '../commands/listIds.js';
-
-dotenv.config({ quiet: true });
 
 const program = new Command();
 
@@ -35,9 +32,6 @@ async function bootstrap() {
     api = new SellAuthAPI({
       apiKey: config.apiKey,
     });
-  } else {
-    console.warn('⚠️  Not logged in. Some commands may not work.');
-    console.warn('Run: sellauth-theme login');
   }
 
   registerLoginCommand(program, api);
@@ -48,7 +42,7 @@ async function bootstrap() {
   registerApplyCommand(program, api);
   registerListIdsCommand(program, api);
 
-  program.parse(process.argv);
+  await program.parseAsync(process.argv);
 }
 
 bootstrap();

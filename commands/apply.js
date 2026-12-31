@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import ora from 'ora';
 import resolveShop from '../lib/resolve-shop.js';
+import notLoggedIn from '../lib/not-logged-in.js';
 
 export default function registerApplyCommand(program, api) {
   program
@@ -9,11 +10,7 @@ export default function registerApplyCommand(program, api) {
     .requiredOption('--theme <themeId>', 'Theme ID')
     .option('--shop <shopId>', 'Shop ID')
     .action(async (options) => {
-      if (!api) {
-        console.log(chalk.red('❌ Not logged in.'));
-        console.log('Run: sellauth-theme login');
-        return;
-      }
+      if (!api) return notLoggedIn();
 
       const spinner = ora();
 
@@ -30,6 +27,7 @@ export default function registerApplyCommand(program, api) {
         if (!response.success) {
           spinner.fail('Failed to apply theme.');
           console.log(chalk.red(response.message || 'Unknown error.'));
+          process.exitCode = 1;
           return;
         }
 
@@ -39,6 +37,7 @@ export default function registerApplyCommand(program, api) {
       } catch (error) {
         spinner.fail('Apply failed.');
         console.log(chalk.red(error.response?.data?.message || error.message));
+        process.exitCode = 1;
       }
     });
 }

@@ -76,26 +76,26 @@ If your account has only one shop, the CLI will use it automatically.
 
 ## 🎨 Create a Theme
 
-Create a new theme:
+Create a new theme from the Canvas template:
 
 `sellauth-theme create --name "My Theme"`
 
-With optional template:
+From another template:
 
 `sellauth-theme create --name "My Theme" --template main`
 
 ### Available Templates
 
-Currently supported official templates:
-
+- canvas (default)
 - main
 - pro
 - blue
+- empty (a blank theme with no files)
 
 Options:
 
 - `--name <name>`        Theme name (required)
-- `--template <id>`      Official template ID (optional)
+- `--template <id>`      Template to start from (default: canvas)
 - `--shop <shopId>`      Required if multiple shops exist
 
 ## 📥 Pull Theme

@@ -1,17 +1,13 @@
 import chalk from 'chalk';
 import ora from 'ora';
+import notLoggedIn from '../lib/not-logged-in.js';
 
 export default function registerListCommand(program, api) {
   program
     .command('list-ids')
     .description('List your shops and their themes')
     .action(async () => {
-
-      if (!api) {
-        console.log(chalk.red('❌ Not logged in.'));
-        console.log('Run: sellauth-theme login');
-        return;
-      }
+      if (!api) return notLoggedIn();
 
       const spinner = ora('Fetching shops...').start();
 
@@ -68,6 +64,7 @@ export default function registerListCommand(program, api) {
         spinner.stop();
         console.log(chalk.red('❌ Failed to fetch shops.'));
         console.log(error.response?.data?.message || error.message);
+        process.exitCode = 1;
       }
     });
 }
