@@ -8,6 +8,8 @@ import { planSync, applySync } from '../lib/sync-theme.js';
 import { usesTailwind, buildTailwind } from '../lib/tailwind.js';
 import { canPrompt, confirm } from '../lib/confirm.js';
 
+const BUILT_CSS = 'assets/built.css';
+
 function printList(title, lines) {
   console.log(title);
 
@@ -43,13 +45,15 @@ export default function registerPushCommand(program, api) {
           throw new Error(`Local theme folder not found: ${themePath}`);
         }
 
+        let tailwindError = null;
+
         if (usesTailwind(themePath)) {
           spinner.text = 'Building Tailwind...';
 
           try {
             await buildTailwind(themePath);
           } catch (error) {
-            throw new Error(`Tailwind build failed: ${error.message}`);
+            tailwindError = error.message;
           }
         }
 
@@ -59,6 +63,12 @@ export default function registerPushCommand(program, api) {
 
         spinner.stop();
 
+        if (tailwindError) {
+          console.log(chalk.red(`❌ Tailwind build failed: ${tailwindError}`));
+          console.log(chalk.gray('Syncing without rebuilding assets/built.css.'));
+          process.exitCode = 1;
+        }
+
         if (plan.skipped.length > 0) {
           printList(
             chalk.yellow('⚠ Not synced:'),
@@ -66,14 +76,15 @@ export default function registerPushCommand(program, api) {
           );
         }
 
+        // Without a successful build, the built.css already on SellAuth is kept.
+        let deletes = plan.deletes.filter((file) => !tailwindError || file !== BUILT_CSS);
+
         if (options.dryRun) {
           printList(`To upload (${plan.uploads.length}):`, plan.uploads);
-          printList(`To delete from SellAuth (${plan.deletes.length}):`, plan.deletes);
+          printList(`To delete from SellAuth (${deletes.length}):`, deletes);
           console.log(chalk.gray('Dry run: nothing was changed on SellAuth.'));
           return;
         }
-
-        let deletes = plan.deletes;
 
         if (deletes.length > 0) {
           printList(chalk.yellow('On SellAuth but not in your local folder:'), deletes);
@@ -123,6 +134,8 @@ export default function registerPushCommand(program, api) {
         } else if (result.failed.length > 0) {
           spinner.fail(`Sync finished with errors. ${summary}, Failed: ${result.failed.length}`);
           process.exitCode = 1;
+        } else if (tailwindError) {
+          spinner.fail(`Sync finished without a Tailwind build. ${summary}`);
         } else {
           spinner.succeed(`Sync complete. ${summary}`);
         }

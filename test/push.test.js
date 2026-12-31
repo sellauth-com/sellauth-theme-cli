@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { startFakeApi } from './helpers/fake-api.js';
 import { makeWorkspace, writeFiles, runCli } from './helpers/cli.js';
@@ -111,20 +110,43 @@ test('push carries on past a rejected file and exits with an error', async (t) =
   assert.ok(api.files.has('templates/shop.njk'));
 });
 
+const TAILWIND_THEME = {
+  'tailwind.config.js': "module.exports = { content: ['./**/*.njk'] };\n",
+  'assets/style.css': '@tailwind utilities;\n',
+  'templates/shop.njk': '<p class="underline">Shop</p>\n',
+};
+
 test('push builds Tailwind first, so an ignored built.css is not deleted', async (t) => {
   const { api, themePath, push } = await setup(t, {
-    local: {
-      'tailwind.config.js': "module.exports = { content: ['./**/*.njk'] };\n",
-      'assets/style.css': '@tailwind utilities;\n',
-      'templates/shop.njk': '<p class="underline">Shop</p>\n',
-    },
+    local: TAILWIND_THEME,
     remote: { 'assets/built.css': 'stale' },
   });
+
+  writeFiles(path.join(themePath, '..', '2'), { 'templates/shop.njk': '<p class="italic"></p>' });
 
   const result = await push('--yes');
 
   assert.equal(result.code, 0, result.output);
   assert.match(result.output, /Deleted: 0/);
-  assert.match(api.files.get('assets/built.css').toString(), /\.underline/);
-  assert.ok(fs.existsSync(path.join(themePath, 'assets', 'built.css')));
+  assert.equal(
+    api.files.get('assets/built.css').toString(),
+    '.underline{text-decoration-line:underline}'
+  );
+});
+
+test('push still syncs when the Tailwind build fails, and keeps the built.css on SellAuth', async (t) => {
+  const { api, push } = await setup(t, {
+    local: {
+      ...TAILWIND_THEME,
+      'tailwind.config.js': "module.exports = { plugins: [require('not-installed')] };\n",
+    },
+    remote: { 'assets/built.css': 'previous build' },
+  });
+
+  const result = await push('--yes');
+
+  assert.equal(result.code, 1);
+  assert.match(result.output, /Tailwind build failed: Cannot find module 'not-installed'/);
+  assert.equal(api.files.get('assets/built.css').toString(), 'previous build');
+  assert.ok(api.files.has('templates/shop.njk'));
 });

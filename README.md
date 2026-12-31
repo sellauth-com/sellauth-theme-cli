@@ -168,12 +168,15 @@ If your theme contains:
 
 The CLI automatically:
 
-- Builds assets/style.css → assets/built.css
+- Builds assets/style.css → assets/built.css (minified), in watch mode and before every push
 - Watches template files defined in `content`
 - Pushes built CSS automatically
 - Reloads preview
 
 No need to install Tailwind inside the theme.
+
+Paths in `content` are resolved from the theme folder, so `./**/*.njk` covers that theme only.
+If your config uses Tailwind plugins, install them in your project folder (`npm install <plugin>` next to `themes/`).
 
 ## 🧪 Development
 
