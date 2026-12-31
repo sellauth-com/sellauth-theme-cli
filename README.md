@@ -175,6 +175,14 @@ The CLI automatically:
 
 No need to install Tailwind inside the theme.
 
+## 🧪 Development
+
+Run the tests:
+
+`npm test`
+
+They run against a local stand-in for the API and never contact SellAuth.
+
 ## 🛠 Requirements
 
 - Node.js 22.12+

@@ -22,6 +22,7 @@
   ],
   "scripts": {
     "start": "node --env-file-if-exists=.env ./bin/index.js",
+    "test": "node --test \"test/*.test.js\"",
     "prepare": "chmod +x bin/index.js",
     "format": "prettier --write \"**/*.js\""
   },
