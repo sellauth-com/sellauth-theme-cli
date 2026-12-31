@@ -23,7 +23,7 @@ export default function registerLoginCommand(program) {
         const apiKey = input.trim();
 
         if (!apiKey) {
-          console.log(chalk.red('❌ API key is required.'));
+          console.log(chalk.red('API key is required.'));
           process.exitCode = 1;
           rl.close();
           return;

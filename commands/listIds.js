@@ -62,7 +62,7 @@ export default function registerListCommand(program, api) {
 
       } catch (error) {
         spinner.stop();
-        console.log(chalk.red('❌ Failed to fetch shops.'));
+        console.log(chalk.red('Failed to fetch shops.'));
         console.log(error.response?.data?.message || error.message);
         process.exitCode = 1;
       }

@@ -32,13 +32,13 @@ export default function registerCreateCommand(program, api) {
         spinner.stop();
 
         if (!response.success) {
-          console.log(chalk.red('❌ Failed to create theme.'));
+          console.log(chalk.red('Failed to create theme.'));
           console.log(response.message || 'Unknown error.');
           process.exitCode = 1;
           return;
         }
 
-        console.log(chalk.green('🎉 Theme created successfully!'));
+        console.log(chalk.green('Theme created successfully!'));
         console.log(`Run the following command to pull the theme files:`);
         console.log(
           chalk.cyan(
@@ -49,7 +49,7 @@ export default function registerCreateCommand(program, api) {
       } catch (error) {
         if (spinner.isSpinning) spinner.stop();
 
-        console.log(chalk.red('❌ Error creating theme.'));
+        console.log(chalk.red('Error creating theme.'));
         console.log(error.response?.data?.message || error.message);
         process.exitCode = 1;
       }

@@ -1,197 +1,127 @@
 # SellAuth Theme CLI
 
-Official CLI tool for developing, syncing, and managing SellAuth themes locally.
+The official command-line tool for building [SellAuth](https://sellauth.com) storefront themes on your computer. Create a theme, edit it in your own editor with live preview, and sync it back to your shop.
 
-## 🚀 Features
+- [Theme CLI documentation](https://docs.sellauth.com/developers/theme-cli)
+- [Theme quickstart](https://docs.sellauth.com/developers/theme-quickstart)
+- [Source code of the free official themes](https://github.com/sellauth-com/sellauth-themes)
 
-- 🔐 Login using your SellAuth API key
-- 🎨 Create new themes
-- 📥 Pull themes locally
-- 📤 Push changes to SellAuth
-- 👀 Live preview during development
-- 🔄 Auto-reload on file changes
-- 🌬 Built-in Tailwind CSS support
-- ⚡ Watch mode with smart syncing
+## Requirements
 
-## 📦 Installation
+- Node.js 22.12 or newer
+- A SellAuth account
+- A SellAuth API key with the **Theme** permissions (Read and Edit) or full access
 
-Install globally:
+Your API key is in the dashboard under **Account > [API Access](https://dash.sellauth.com/api)**. If you don't see one, click **Regenerate**.
 
-`npm install -g sellauth-theme-cli`
+## Quick start
 
-## 🔑 Authentication
+```bash
+npm install -g sellauth-theme-cli
 
-Login using your SellAuth API key:
+sellauth-theme login
+sellauth-theme create --name "My theme"
+sellauth-theme pull --theme <themeId>
+sellauth-theme watch --theme <themeId>
+```
 
-`sellauth-theme login`
+`create` prints the theme ID. `pull` saves the files to `./themes/<themeId>`, and `watch` prints a preview URL that reloads as you edit. When you are happy with the result, make the theme live:
 
-### Where to find your API key
+```bash
+sellauth-theme apply --theme <themeId>
+```
 
-Dashboard → Account → API Access
-https://dash.sellauth.com/api
+## Commands
 
-If you don’t see an API key, click **Regenerate**.
+| Command | What it does |
+| --- | --- |
+| `login` | Save your API key on this computer |
+| `list-ids` | List your shops and themes with their IDs |
+| `create` | Create a theme on SellAuth from an official theme |
+| `pull` | Download a theme to `./themes/<themeId>` |
+| `watch` | Preview a theme and sync every change as you save |
+| `push` | Upload your local theme in one go |
+| `apply` | Make a theme live on your shop |
+| `help` | Show all commands |
 
-Your **Shop ID** can also be found on the same page.
+If your account has more than one shop, add `--shop <shopId>` to `create`, `pull`, `watch`, `push` and `apply`.
 
-## 🆔 Finding Your Theme ID
+### create
 
-### Option 1: From Dashboard
+```bash
+sellauth-theme create --name "My theme" [--template <id>]
+```
 
-Go to:
+| Template | Theme | Notes |
+| --- | --- | --- |
+| `canvas` | Canvas | The default and the most current. Recommended. |
+| `main` | Alpha | General purpose theme |
+| `blue` | Blue | General purpose theme |
+| `pro` | Pro | Built on Bootstrap. The others use Tailwind. |
+| `empty` | None | A blank theme with no files |
 
-Storefront → Themes
-https://dash.sellauth.com/theme
+The [premium themes](https://docs.sellauth.com/guides/premium-themes) Marble, Glow and Glitch can't be used as a template. Import one in the dashboard first, then `pull` your copy.
 
-Click on the theme name.
-You will be redirected to:
+### watch
 
-`https://dash.sellauth.com/theme/edit/<themeId>`
+```bash
+sellauth-theme watch --theme <themeId>
+```
 
-The number in the URL is your **Theme ID**.
+| Option | Description |
+| --- | --- |
+| `--dir <directory>` | Folder that holds your themes (default: `themes`) |
+| `--template <name>` | Page to preview, such as `product` (default: `shop`) |
 
-### Option 2: Using the CLI (Recommended)
+Files you add, change or delete while `watch` is running are added, changed or deleted on SellAuth too.
 
-You can list all your shops and their theme IDs directly from the CLI:
+To reload the preview, `watch` adds a small script to `layouts/master.njk`. It only runs in the preview, never on your live shop.
 
-`sellauth-theme list-ids`
+### push
 
-This command will print:
+```bash
+sellauth-theme push --theme <themeId>
+```
 
-- All shops on your account
-- Their corresponding Shop IDs
-- All themes within each shop
-- Each theme’s Theme ID
+| Option | Description |
+| --- | --- |
+| `--dry-run` | Show what would be uploaded and deleted without changing SellAuth |
+| `--yes` | Delete files from SellAuth without asking |
 
-This is the fastest way to retrieve both **Shop IDs** and **Theme IDs** without opening the dashboard.
+`push` overwrites the files on SellAuth with your local ones, so `pull` first if your copy might be out of date. It asks before deleting files that exist on SellAuth but not in your local folder. When it can't ask, such as in a script, it keeps them unless you pass `--yes`.
 
-## 🏬 Multiple Shops
+## Tailwind CSS
 
-If your account has multiple shops, you must specify:
+If a theme has a `tailwind.config.js`, `watch` and `push` build `assets/style.css` into `assets/built.css` for you. You don't need to install Tailwind.
 
-`--shop <shopId>`
+If your config uses Tailwind plugins, install them in the folder that contains `themes/`.
 
-This argument is supported on all commands that interact with a shop.
-If your account has only one shop, the CLI will use it automatically.
+## What gets synced
 
-## 🎨 Create a Theme
+- Files in the theme root and directly inside `templates/`, `layouts/`, `components/`, `snippets/`, `assets/` and `locales/`. Subfolders such as `assets/img/` are skipped.
+- Text files, and images, fonts and other media in the [accepted file types](https://docs.sellauth.com/developers/theme-assets#upload-rules).
+- Hidden files such as `.git` and `.DS_Store` are ignored.
 
-Create a new theme from the Canvas template:
+## Using an AI assistant
 
-`sellauth-theme create --name "My Theme"`
+Assistants that can run commands, such as Claude Code, Codex or Cursor, can use this CLI to edit your theme.
 
-From another template:
+1. Run `sellauth-theme login` yourself. Never paste your API key into the chat.
+2. Clone your live theme in the dashboard and give the assistant the clone's theme ID, so your shop doesn't change while it works.
+3. Point it at [sellauth-themes](https://github.com/sellauth-com/sellauth-themes) for complete example themes, and at the [documentation](https://docs.sellauth.com/llms.txt) in a format made for AI.
 
-`sellauth-theme create --name "My Theme" --template main`
+Commands exit with a non-zero code when they fail.
 
-### Available Templates
+## Development
 
-- canvas (default)
-- main
-- pro
-- blue
-- empty (a blank theme with no files)
+```bash
+npm install
+npm test
+npm start -- <command>
+```
 
-Options:
+Found a bug? [Open an issue](https://github.com/sellauth-com/sellauth-theme-cli/issues).
 
-- `--name <name>`        Theme name (required)
-- `--template <id>`      Template to start from (default: canvas)
-- `--shop <shopId>`      Required if multiple shops exist
+## License
 
-## 📥 Pull Theme
-
-Download theme files locally:
-
-`sellauth-theme pull --theme <themeId> [--shop <shopId>]`
-
-Options:
-
-- `--theme <themeId>`    Theme ID (required)
-- `--shop <shopId>`      Required if multiple shops exist
-
-## 📤 Push Theme
-
-Sync local theme to SellAuth:
-
-`sellauth-theme push --theme <themeId> [--shop <shopId>]`
-
-Push builds Tailwind, then uploads new and changed files.
-Files that are on SellAuth but not in your local folder are listed, and push asks before deleting them.
-When it can't ask (scripts, CI, AI assistants), it keeps them unless you pass `--yes`.
-
-Options:
-
-- `--theme <themeId>`    Theme ID (required)
-- `--shop <shopId>`      Required if multiple shops exist
-- `--dry-run`            Show what would be uploaded and deleted without changing SellAuth
-- `--yes`                Delete files from SellAuth without asking
-
-Hidden files (such as `.DS_Store` and `.git`), nested folders and file types SellAuth doesn't accept are not synced.
-
-## 👀 Watch Mode (Recommended for Development)
-
-Watch local theme and sync changes automatically:
-
-`sellauth-theme watch --theme <themeId> [--shop <shopId>]`
-
-This will:
-
-- Generate a temporary preview token
-- Display preview URL
-- Watch for file changes
-- Push updates automatically
-- Reload preview page
-
-Options:
-
-- `--theme <themeId>`    Theme ID (required)
-- `--shop <shopId>`      Required if multiple shops exist
-- `--dir <directory>`    Themes directory (default: themes)
-- `--template <name>`    Preview template (default: shop)
-
-## 🎯 Apply Theme to Shop
-
-Apply a theme to your shop:
-
-`sellauth-theme apply --theme <themeId> [--shop <shopId>]`
-
-Options:
-
-- `--theme <themeId>`    Theme ID (required)
-- `--shop <shopId>`      Required if multiple shops exist
-
-## 🌬 Tailwind CSS Support
-
-If your theme contains:
-
-`tailwind.config.js`
-
-The CLI automatically:
-
-- Builds assets/style.css → assets/built.css (minified), in watch mode and before every push
-- Watches template files defined in `content`
-- Pushes built CSS automatically
-- Reloads preview
-
-No need to install Tailwind inside the theme.
-
-Paths in `content` are resolved from the theme folder, so `./**/*.njk` covers that theme only.
-If your config uses Tailwind plugins, install them in your project folder (`npm install <plugin>` next to `themes/`).
-
-## 🧪 Development
-
-Run the tests:
-
-`npm test`
-
-They run against a local stand-in for the API and never contact SellAuth.
-
-## 🛠 Requirements
-
-- Node.js 22.12+
-- SellAuth account
-- SellAuth API key
-
-## 🧠 License
-
-MIT License
+[MIT](LICENSE). Themes have their own licenses.

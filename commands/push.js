@@ -64,14 +64,14 @@ export default function registerPushCommand(program, api) {
         spinner.stop();
 
         if (tailwindError) {
-          console.log(chalk.red(`❌ Tailwind build failed: ${tailwindError}`));
+          console.log(chalk.red(`Tailwind build failed: ${tailwindError}`));
           console.log(chalk.gray('Syncing without rebuilding assets/built.css.'));
           process.exitCode = 1;
         }
 
         if (plan.skipped.length > 0) {
           printList(
-            chalk.yellow('⚠ Not synced:'),
+            chalk.yellow('Not synced:'),
             plan.skipped.map((item) => `${item.path} (${item.reason})`)
           );
         }
@@ -118,7 +118,7 @@ export default function registerPushCommand(program, api) {
 
         if (result.failed.length > 0) {
           printList(
-            chalk.red(`❌ Failed (${result.failed.length}):`),
+            chalk.red(`Failed (${result.failed.length}):`),
             result.failed.map((item) => `${item.file} (${item.reason})`)
           );
         }

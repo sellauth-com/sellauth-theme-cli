@@ -31,7 +31,7 @@ export default function registerWatchCommand(program, api) {
         const themePath = path.resolve(options.dir, options.theme);
 
         if (!fs.existsSync(themePath)) {
-          console.log(chalk.red(`❌ Local theme folder not found: ${themePath}`));
+          console.log(chalk.red(`Local theme folder not found: ${themePath}`));
           process.exitCode = 1;
           return;
         }
@@ -61,7 +61,7 @@ export default function registerWatchCommand(program, api) {
         const buildPreviewUrl = () =>
           api.getBuilderPreviewUrl(shopId, options.theme, currentToken, options.template);
 
-        console.log(chalk.green('🚀 Live Preview Ready'));
+        console.log(chalk.green('Live Preview Ready'));
         console.log(chalk.blue(buildPreviewUrl()));
         console.log('');
         console.log(chalk.gray('Watching for file changes...\n'));
@@ -81,7 +81,7 @@ export default function registerWatchCommand(program, api) {
               themePath,
             });
 
-            console.log(chalk.green('✅ Injected live reload script into master.njk'));
+            console.log(chalk.green('Injected live reload script into master.njk'));
           }
         }
 
@@ -93,7 +93,7 @@ export default function registerWatchCommand(program, api) {
           const now = new Date();
 
           if (now >= expiresAt) {
-            console.log(chalk.yellow('\n⚠ Builder token expired. Regenerating...'));
+            console.log(chalk.yellow('\nBuilder token expired. Regenerating...'));
 
             try {
               const newTokenResponse = await api.generateBuilderToken(shopId, options.theme);
@@ -101,11 +101,11 @@ export default function registerWatchCommand(program, api) {
               currentToken = newTokenResponse.token;
               expiresAt = new Date(newTokenResponse.expires_at);
 
-              console.log(chalk.green('🔁 New Preview URL:'));
+              console.log(chalk.green('New Preview URL:'));
               console.log(chalk.blue(buildPreviewUrl()));
               console.log('');
             } catch (err) {
-              console.log(chalk.red('❌ Failed to regenerate builder token.'));
+              console.log(chalk.red('Failed to regenerate builder token.'));
             }
           }
         }, 60 * 1000); // check every minute
@@ -147,7 +147,7 @@ export default function registerWatchCommand(program, api) {
           } catch (error) {
             const relative = path.relative(themePath, filePath);
             const reason = error.response?.data?.message || error.message;
-            console.log(chalk.red(`❌ Failed: ${relative} (${reason})`));
+            console.log(chalk.red(`Failed: ${relative} (${reason})`));
           }
         };
 

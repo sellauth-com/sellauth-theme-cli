@@ -33,7 +33,7 @@ export default function registerApplyCommand(program, api) {
 
         spinner.succeed('Theme applied successfully.');
 
-        console.log(chalk.green(`✔ Theme ${options.theme} is now active on shop ${shopId}`));
+        console.log(chalk.green(`Theme ${options.theme} is now active on shop ${shopId}`));
       } catch (error) {
         spinner.fail('Apply failed.');
         console.log(chalk.red(error.response?.data?.message || error.message));
