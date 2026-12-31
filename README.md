@@ -115,10 +115,18 @@ Sync local theme to SellAuth:
 
 `sellauth-theme push --theme <themeId> [--shop <shopId>]`
 
+Push builds Tailwind, then uploads new and changed files.
+Files that are on SellAuth but not in your local folder are listed, and push asks before deleting them.
+When it can't ask (scripts, CI, AI assistants), it keeps them unless you pass `--yes`.
+
 Options:
 
 - `--theme <themeId>`    Theme ID (required)
 - `--shop <shopId>`      Required if multiple shops exist
+- `--dry-run`            Show what would be uploaded and deleted without changing SellAuth
+- `--yes`                Delete files from SellAuth without asking
+
+Hidden files (such as `.DS_Store` and `.git`), nested folders and file types SellAuth doesn't accept are not synced.
 
 ## 👀 Watch Mode (Recommended for Development)
 
